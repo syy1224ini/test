@@ -1616,7 +1616,7 @@ body { padding-right: var(--tools-pad, 0px); }
       <tr>
         <td id="F26a" style="width:2cm;">格局圖</td>
         <td id="F26b" style="width:18cm; position: relative;">
-		<span style="position: absolute; bottom: 2px; right: 5px; font-size: 10px; color: #333;">20261218版本</span>
+		<span style="position: absolute; bottom: 2px; right: 5px; font-size: 10px; color: #333;">20261221版本</span>
 		</td>
       </tr>
     </table>
@@ -2212,6 +2212,19 @@ function switchToBuilding() {
 </div>
 
 <script>
+  function isTabletDevice() {
+  const ua = navigator.userAgent || '';
+  const isIPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isAndroidTablet = /Android/.test(ua) && !/Mobile/.test(ua);
+  const isTouchLandscape = navigator.maxTouchPoints > 0 && Math.min(window.screen.width, window.screen.height) >= 600;
+  return isIPad || isAndroidTablet || isTouchLandscape;
+  }
+
+  function unlockPrintForButton() {
+    window._allowPrintOnce = true;
+    document.body.classList.remove('prevent-print');
+  }
+
   const alertMessage = "請填寫完整並使用按鈕列印";
 
   // 1. 禁止非輸入框區域點擊右鍵
@@ -2240,11 +2253,16 @@ function switchToBuilding() {
 
   // 3. 防範瀏覽器選單列印（預設情況下全部印出空白）
   window.addEventListener('beforeprint', function () {
-    // 只要不是透過下面按鈕事件解鎖的，一律加上鎖定
-    if (!window._allowPrintOnce) {
-      document.body.classList.add('prevent-print');
-    }
-  });
+	if (!window._allowPrintOnce) {
+		document.body.classList.add('prevent-print');
+	}
+	});
+
+	window.addEventListener('afterprint', function () {
+	window._allowPrintOnce = false;
+	document.body.classList.add('prevent-print');
+	});
+
 
   // 4. 精確攔截按鈕點擊：在執行原生的 window.print() 前後做出同步控制
   document.addEventListener('click', function (e) {
